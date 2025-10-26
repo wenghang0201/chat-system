@@ -20,6 +20,9 @@ importers:
       vue-router:
         specifier: '4'
         version: 4.6.3(vue@3.5.22(typescript@5.6.3))
+      wavesurfer.js:
+        specifier: ^7.11.0
+        version: 7.11.0
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -782,6 +785,9 @@ packages:
       typescript:
         optional: true
 
+  wavesurfer.js@7.11.0:
+    resolution: {integrity: sha512-LOGdIBIKv/roYuQYClhoqhwbIdQL1GfobLnS2vx0heoLD9lu57OUHWE2DIsCNXBvCsmmbkUvJq9W8bPLPbikGw==}
+
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
@@ -1438,5 +1444,7 @@ snapshots:
       '@vue/shared': 3.5.22
     optionalDependencies:
       typescript: 5.6.3
+
+  wavesurfer.js@7.11.0: {}
 
   webpack-virtual-modules@0.6.2: {}

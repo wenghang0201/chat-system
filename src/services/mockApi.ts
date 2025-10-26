@@ -112,11 +112,6 @@ export const mockApi = {
     return Promise.resolve()
   },
 
-  async fetchContacts(): Promise<User[]> {
-    await delay()
-    return Promise.resolve([...mockData.users])
-  },
-
   async deleteChat(chatId: string): Promise<void> {
     await delay()
     mockData.chats = mockData.chats.filter(c => c.id !== chatId)

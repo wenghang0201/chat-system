@@ -1,11 +1,9 @@
 <template>
   <div class="chat-detail-view">
-    <van-nav-bar
+    <NavBar
       :title="chatTitle"
       left-arrow
       fixed
-      placeholder
-      :style="{ backgroundColor: 'var(--van-background-2)' }"
       @click-left="goBack"
     />
 
@@ -49,6 +47,12 @@
         @send="handleSendMessage"
         @toggle-toolbar="showToolbar = true"
         @focus="handleInputFocus"
+        @voice-start="handleVoiceStart"
+        @voice-move="handleVoiceMove"
+        @voice-end="handleVoiceEnd"
+        @pause-recording="handlePauseRecording"
+        @cancel-recording="handleCancelRecording"
+        @send-recording="handleSendRecording"
       />
     </div>
 
@@ -57,18 +61,12 @@
       @select-image="handleSelectImage"
       @select-video="handleSelectVideo"
       @take-photo-video="handleTakePhotoVideo"
-      @record-voice="handleRecordVoice"
     />
 
     <CameraModal
       v-model:show="showCamera"
       @photo-captured="handlePhotoCaptured"
       @video-captured="handleVideoCaptured"
-    />
-
-    <VoiceRecorder
-      v-model:show="showVoiceRecorder"
-      @voice-recorded="handleVoiceRecorded"
     />
 
     <van-action-sheet
@@ -92,13 +90,14 @@ import { useUserStore } from '@/stores/user'
 import { messageService } from '@/services/messageService'
 import { chatService } from '@/services/chatService'
 import { selectImage, selectVideo, fileToDataURL, createVideoThumbnail } from '@/utils/fileUpload'
+import NavBar from '@/components/common/NavBar.vue'
 import MessageBubble from '@/components/chat/MessageBubble.vue'
 import MessageInput from '@/components/chat/MessageInput.vue'
 import ChatToolbar from '@/components/chat/ChatToolbar.vue'
 import CameraModal from '@/components/chat/CameraModal.vue'
-import VoiceRecorder from '@/components/chat/VoiceRecorder.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import type { Message } from '@/types/message'
+import { useVoiceRecordingWorkflow } from '@/composables/useVoiceRecordingWorkflow'
 
 interface Props {
   id: string
@@ -119,9 +118,26 @@ const hasMore = ref(true)
 const currentPage = ref(1)
 const showToolbar = ref(false)
 const showCamera = ref(false)
-const showVoiceRecorder = ref(false)
 const showMessageActions = ref(false)
 const selectedMessage = ref<Message | null>(null)
+
+const voiceRecording = useVoiceRecordingWorkflow({
+  onStateChange: (state) => {
+    if (messageInputRef.value) {
+      messageInputRef.value.updateRecordingState(state)
+    }
+  },
+  onRecordingComplete: async (audioBlob, duration) => {
+    await handleVoiceRecorded(audioBlob, duration)
+    voiceRecording.reset()
+  },
+  onError: (error) => {
+    showNotify({
+      type: 'warning',
+      message: error.message === '录音时长太短' ? '录音时长太短，请长按至少 1 秒' : '录音失败，请重试',
+    })
+  },
+})
 
 const currentUserId = computed(() => userStore.currentUser.id)
 const currentChat = computed(() => chatStore.getChatById(props.id))
@@ -397,8 +413,28 @@ const handleVideoCaptured = async (videoBlob: Blob, duration: number, thumbnail:
   }
 }
 
-const handleRecordVoice = () => {
-  showVoiceRecorder.value = true
+const handleVoiceStart = async (event: TouchEvent | MouseEvent) => {
+  await voiceRecording.startRecording(event)
+}
+
+const handleVoiceMove = (event: TouchEvent | MouseEvent) => {
+  voiceRecording.handleMove(event)
+}
+
+const handleVoiceEnd = () => {
+  voiceRecording.handleRelease()
+}
+
+const handlePauseRecording = () => {
+  voiceRecording.pauseRecording()
+}
+
+const handleCancelRecording = () => {
+  voiceRecording.cancelRecording()
+}
+
+const handleSendRecording = () => {
+  voiceRecording.sendRecording()
 }
 
 const handleVoiceRecorded = async (audioBlob: Blob, duration: number) => {
@@ -422,13 +458,7 @@ const handleVoiceRecorded = async (audioBlob: Blob, duration: number) => {
 
     await nextTick()
     scrollToBottom()
-
-    showNotify({
-      type: 'success',
-      message: '语音消息已发送',
-    })
   } catch (error) {
-    console.error('发送语音消息失败:', error)
     showNotify({
       type: 'danger',
       message: '发送语音消息失败',
@@ -454,6 +484,8 @@ const onMessageActionSelect = async (action: ActionSheetAction) => {
 
   switch (action.name) {
     case '删除':
+      showMessageActions.value = false
+
       if (selectedMessage.value.senderId !== currentUserId.value) {
         showNotify({ type: 'warning', message: '只能删除自己的消息' })
         return
@@ -462,6 +494,10 @@ const onMessageActionSelect = async (action: ActionSheetAction) => {
       showDialog({
         title: '删除消息',
         message: '确定要删除这条消息吗？',
+        showCancelButton: true,
+        confirmButtonText: '删除',
+        cancelButtonText: '取消',
+        confirmButtonColor: '#ee0a24',
       }).then(async () => {
         try {
           await messageService.deleteMessage(selectedMessage.value!.id)

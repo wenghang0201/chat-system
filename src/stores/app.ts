@@ -8,17 +8,17 @@ export const useAppStore = defineStore('app', () => {
   const show_width = computed(() => {
     const viewportWidth = width.value
 
-    // Mobile: use full width
+    // 移动端：使用全宽
     if (viewportWidth < 768) {
       return viewportWidth
     }
 
-    // Tablet: max 600px
+    // 平板：最大 600px
     if (viewportWidth < 1024) {
       return Math.min(viewportWidth, 600)
     }
 
-    // Desktop: max 800px
+    // 桌面端：最大 800px
     return Math.min(viewportWidth, 800)
   })
 

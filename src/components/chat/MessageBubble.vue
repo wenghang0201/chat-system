@@ -51,34 +51,17 @@
         </div>
 
         <!-- 语音消息 -->
-        <div v-else-if="message.type === 'voice'" class="voice-content" @click="toggleVoicePlayback">
+        <div v-else-if="message.type === 'voice'" class="voice-content">
           <van-icon
             :name="isVoicePlaying ? 'pause-circle' : 'play-circle'"
             size="24"
             :color="isSent ? 'var(--chat-sent-text)' : 'var(--van-primary-color)'"
+            @click="toggleVoicePlayback"
           />
           <div class="voice-info">
-            <div class="voice-waveform">
-              <span
-                v-for="i in 10"
-                :key="i"
-                class="waveform-bar"
-                :class="{ active: isVoicePlaying }"
-              />
-            </div>
+            <div ref="voiceWaveformRef" class="voice-waveform-container"></div>
             <span class="voice-duration">{{ formatDuration(message.duration || 0) }}</span>
           </div>
-          <audio
-            ref="voiceAudioRef"
-            :src="message.content"
-            @ended="onVoiceEnded"
-            @error="onAudioError"
-            preload="metadata"
-            playsinline
-            webkit-playsinline
-            x-webkit-airplay="allow"
-            style="display: none;"
-          />
         </div>
 
         <!-- 文件消息 -->
@@ -98,12 +81,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
 import { showImagePreview } from 'vant'
 import type { Message } from '@/types/message'
 import type { User } from '@/types/user'
 import { formatMessageTime, formatDuration } from '@/utils/dateFormat'
 import { useAppStore } from '@/stores/app'
+import { useWaveSurfer } from '@/composables/useWaveSurfer'
 import Avatar from '@/components/common/Avatar.vue'
 import MessageStatus from '@/components/chat/MessageStatus.vue'
 
@@ -120,8 +104,14 @@ const emit = defineEmits<{
 
 const appStore = useAppStore()
 
-const isVoicePlaying = ref(false)
-const voiceAudioRef = ref<HTMLAudioElement | null>(null)
+const voiceWaveformRef = ref<HTMLElement | null>(null)
+const waveSurfer = useWaveSurfer({
+  height: 30,
+  barWidth: 2,
+  barGap: 1,
+})
+
+const isVoicePlaying = computed(() => waveSurfer.isPlaying.value)
 
 const formattedTime = computed(() => formatMessageTime(props.message.timestamp))
 
@@ -192,34 +182,22 @@ const playVideo = () => {
   document.body.appendChild(closeBtn)
 }
 
-const toggleVoicePlayback = async () => {
-  if (!voiceAudioRef.value) return
-
-  if (isVoicePlaying.value) {
-    voiceAudioRef.value.pause()
-    isVoicePlaying.value = false
-  } else {
-    try {
-      const playPromise = voiceAudioRef.value.play()
-
-      if (playPromise !== undefined) {
-        await playPromise
-        isVoicePlaying.value = true
-      }
-    } catch (error: any) {
-      console.error('播放音频失败:', error)
-      isVoicePlaying.value = false
-    }
+// 初始化语音消息的 WaveSurfer
+onMounted(() => {
+  if (props.message.type === 'voice' && voiceWaveformRef.value && props.message.content) {
+    waveSurfer.initWaveSurfer(voiceWaveformRef.value, props.message.content)
   }
-}
+})
 
-const onVoiceEnded = () => {
-  isVoicePlaying.value = false
-}
+// 监听消息内容变化（以防动态加载）
+watch(() => props.message.content, (newContent) => {
+  if (props.message.type === 'voice' && voiceWaveformRef.value && newContent) {
+    waveSurfer.initWaveSurfer(voiceWaveformRef.value, newContent)
+  }
+})
 
-const onAudioError = (event: Event) => {
-  console.error('音频错误:', event)
-  isVoicePlaying.value = false
+const toggleVoicePlayback = () => {
+  waveSurfer.togglePlayback()
 }
 
 // 长按检测
@@ -343,47 +321,13 @@ const handleLongPress = () => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
-.voice-waveform {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 20px;
-}
-
-.waveform-bar {
-  width: 3px;
-  height: 8px;
-  background-color: currentColor;
-  opacity: 0.4;
-  border-radius: 2px;
-  transition: all 0.3s ease;
-}
-
-.waveform-bar.active {
-  animation: waveform 1.2s ease-in-out infinite;
-  opacity: 0.8;
-}
-
-.waveform-bar:nth-child(1) { animation-delay: 0s; }
-.waveform-bar:nth-child(2) { animation-delay: 0.1s; }
-.waveform-bar:nth-child(3) { animation-delay: 0.2s; }
-.waveform-bar:nth-child(4) { animation-delay: 0.3s; }
-.waveform-bar:nth-child(5) { animation-delay: 0.4s; }
-.waveform-bar:nth-child(6) { animation-delay: 0.5s; }
-.waveform-bar:nth-child(7) { animation-delay: 0.4s; }
-.waveform-bar:nth-child(8) { animation-delay: 0.3s; }
-.waveform-bar:nth-child(9) { animation-delay: 0.2s; }
-.waveform-bar:nth-child(10) { animation-delay: 0.1s; }
-
-@keyframes waveform {
-  0%, 100% {
-    height: 8px;
-  }
-  50% {
-    height: 20px;
-  }
+.voice-waveform-container {
+  width: 100%;
+  height: 30px;
+  cursor: pointer;
 }
 
 .voice-duration {

@@ -21,7 +21,6 @@ const emit = defineEmits<{
   'select-image': []
   'select-video': []
   'take-photo-video': []
-  'record-voice': []
 }>()
 
 const visible = ref(props.show)
@@ -52,12 +51,6 @@ const actions: ActionSheetAction[] = [
     subname: '拍摄照片或视频',
     icon: 'photograph',
     callback: () => emit('take-photo-video'),
-  },
-  {
-    name: '语音',
-    subname: '录制语音消息',
-    icon: 'volume-o',
-    callback: () => emit('record-voice'),
   },
 ]
 </script>

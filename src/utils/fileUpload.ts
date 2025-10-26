@@ -1,5 +1,5 @@
 /**
- * Create a file input element and trigger file selection
+ * 创建文件输入元素并触发文件选择
  */
 export function selectFile(accept: string): Promise<File | null> {
   return new Promise((resolve) => {
@@ -16,28 +16,28 @@ export function selectFile(accept: string): Promise<File | null> {
 }
 
 /**
- * Select an image file
+ * 选择图片文件
  */
 export async function selectImage(): Promise<File | null> {
   return selectFile('image/*')
 }
 
 /**
- * Select a video file
+ * 选择视频文件
  */
 export async function selectVideo(): Promise<File | null> {
   return selectFile('video/*')
 }
 
 /**
- * Select any file
+ * 选择任意文件
  */
 export async function selectAnyFile(): Promise<File | null> {
   return selectFile('*/*')
 }
 
 /**
- * Convert File to data URL for preview
+ * 将文件转换为 data URL 用于预览
  */
 export function fileToDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -49,14 +49,14 @@ export function fileToDataURL(file: File): Promise<string> {
 }
 
 /**
- * Create a thumbnail from video file
+ * 从视频文件创建缩略图
  */
 export function createVideoThumbnail(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const video = document.createElement('video')
     video.preload = 'metadata'
     video.onloadedmetadata = () => {
-      video.currentTime = 1 // Capture frame at 1 second
+      video.currentTime = 1 // 在第 1 秒处捕获帧
     }
     video.onseeked = () => {
       const canvas = document.createElement('canvas')
@@ -76,7 +76,7 @@ export function createVideoThumbnail(file: File): Promise<string> {
 }
 
 /**
- * Format file size to human readable format
+ * 格式化文件大小为人类可读格式
  */
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 Bytes'
@@ -89,7 +89,7 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * Validate image file
+ * 验证图片文件
  */
 export function isValidImage(file: File): boolean {
   const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -99,7 +99,7 @@ export function isValidImage(file: File): boolean {
 }
 
 /**
- * Validate video file
+ * 验证视频文件
  */
 export function isValidVideo(file: File): boolean {
   const validTypes = ['video/mp4', 'video/webm', 'video/ogg']

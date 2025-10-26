@@ -1,5 +1,5 @@
 /**
- * Format timestamp for chat list (Today, Yesterday, or date)
+ * 格式化聊天列表的时间戳（今天、昨天或日期）
  */
 export function formatChatTime(timestamp: number): string {
   const now = new Date()
@@ -7,27 +7,27 @@ export function formatChatTime(timestamp: number): string {
   const diffInMs = now.getTime() - date.getTime()
   const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24))
 
-  // Today - show time
+  // 今天 - 显示时间
   if (diffInDays === 0 && now.getDate() === date.getDate()) {
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
   }
 
-  // Yesterday
+  // 昨天
   if (diffInDays === 1 || (diffInDays === 0 && now.getDate() !== date.getDate())) {
     return 'Yesterday'
   }
 
-  // This week - show day name
+  // 本周 - 显示星期几
   if (diffInDays < 7) {
     return date.toLocaleDateString('en-US', { weekday: 'short' })
   }
 
-  // Older - show date
+  // 更早 - 显示日期
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 /**
- * Format timestamp for message bubbles (time with AM/PM)
+ * 格式化消息气泡的时间戳（带 AM/PM 的时间）
  */
 export function formatMessageTime(timestamp: number): string {
   const date = new Date(timestamp)
@@ -35,7 +35,7 @@ export function formatMessageTime(timestamp: number): string {
 }
 
 /**
- * Format timestamp with full date and time
+ * 格式化完整的日期和时间
  */
 export function formatFullDateTime(timestamp: number): string {
   const date = new Date(timestamp)
@@ -49,7 +49,7 @@ export function formatFullDateTime(timestamp: number): string {
 }
 
 /**
- * Format duration in seconds to MM:SS or HH:MM:SS
+ * 格式化秒数为 MM:SS 或 HH:MM:SS
  */
 export function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)
@@ -64,7 +64,7 @@ export function formatDuration(seconds: number): string {
 }
 
 /**
- * Get relative time (e.g., "5 minutes ago", "2 hours ago")
+ * 获取相对时间（例如："5 分钟前"、"2 小时前"）
  */
 export function getRelativeTime(timestamp: number): string {
   const now = Date.now()

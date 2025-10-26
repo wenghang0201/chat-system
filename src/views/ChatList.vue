@@ -1,15 +1,13 @@
 <template>
   <div class="chat-list-view">
-    <van-nav-bar
+    <NavBar
       title="聊天"
       fixed
-      placeholder
-      :style="{ zIndex: 100, backgroundColor: 'var(--van-background-2)' }"
     >
       <template #right>
         <van-icon name="search" size="20" color="var(--van-text-color)" @click="showSearch = !showSearch" />
       </template>
-    </van-nav-bar>
+    </NavBar>
 
     <van-search
       v-if="showSearch"
@@ -58,6 +56,7 @@ import { useMessageStore } from '@/stores/message'
 import { chatService } from '@/services/chatService'
 import { messageService } from '@/services/messageService'
 import { initializeMockData } from '@/utils/mockData'
+import NavBar from '@/components/common/NavBar.vue'
 import ChatListItem from '@/components/chat/ChatListItem.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 
@@ -126,6 +125,10 @@ const handleDelete = async (chatId: string) => {
   showDialog({
     title: '删除聊天',
     message: '确定要删除这个聊天吗？',
+    showCancelButton: true,
+    confirmButtonText: '删除',
+    cancelButtonText: '取消',
+    confirmButtonColor: '#ee0a24',
   }).then(async () => {
     try {
       await chatService.deleteChat(chatId)
@@ -140,6 +143,8 @@ const handleDelete = async (chatId: string) => {
         message: '删除聊天失败',
       })
     }
+  }).catch(() => {
+    // 用户取消
   })
 }
 </script>
